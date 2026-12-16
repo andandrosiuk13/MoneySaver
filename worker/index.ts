@@ -11,6 +11,7 @@ import {
   userFromToken,
 } from "./auth";
 import { fillBudget, getBudget, setLimit } from "./budget";
+import { exportMonth } from "./export";
 
 interface Env {
   DB: D1Database;
@@ -293,7 +294,10 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (path === "/api/expenses" && m === "GET") return listExpenses(url, env, me);
   if (path === "/api/expenses" && m === "POST") return createExpense(req, env, me);
 
-  let match = path.match(/^\/api\/budget\/(\d{4}-\d{2})$/);
+  let match = path.match(/^\/api\/export\/(\d{4}-\d{2})\.xlsx$/);
+  if (match && m === "GET") return exportMonth(env.DB, match[1]);
+
+  match = path.match(/^\/api\/budget\/(\d{4}-\d{2})$/);
   if (match && m === "GET") return getBudget(env.DB, match[1]);
   match = path.match(/^\/api\/budget\/(\d{4}-\d{2})\/fill$/);
   if (match && m === "POST") return fillBudget(env.DB, match[1], req);

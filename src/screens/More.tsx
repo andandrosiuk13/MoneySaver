@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Archive, ChevronRight, LogOut, Plus, X } from "lucide-react";
+import { Archive, ChevronRight, Download, LogOut, Plus, X } from "lucide-react";
 import type { Category, User } from "../../shared/types";
 import { api } from "../api";
 import type { Catalog } from "../App";
 import { CategoryIcon, ICONS } from "../icons";
+import { monthLabel, shiftMonth, todayIso } from "../format";
 
 interface Props {
   me: User;
@@ -15,6 +16,7 @@ interface Props {
 export function More({ me, catalog, onCatalogChange, onLogout }: Props) {
   const [editing, setEditing] = useState<Category | "new" | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [exportMonth, setExportMonth] = useState(shiftMonth(todayIso().slice(0, 7), -1));
 
   return (
     <>
@@ -56,6 +58,27 @@ export function More({ me, catalog, onCatalogChange, onLogout }: Props) {
       <button className="link-btn" onClick={() => setShowArchived(!showArchived)}>
         {showArchived ? "Сховати архівні" : "Показати архівні"}
       </button>
+
+      <div className="section-head pad-top">
+        <h2>Експорт для BI</h2>
+      </div>
+      <div className="card export-card">
+        <p className="muted small">
+          Файл у форматі старих вивантажень. Поклади його в папку Буджет\\Витрати — звіт підхопить після Refresh.
+        </p>
+        <div className="field-row">
+          <input
+            type="month"
+            value={exportMonth}
+            max={todayIso().slice(0, 7)}
+            onChange={(e) => e.target.value && setExportMonth(e.target.value)}
+            aria-label="Місяць експорту"
+          />
+          <a className="btn primary" href={`/api/export/${exportMonth}.xlsx`} download={`${exportMonth}.xlsx`}>
+            <Download size={18} /> {monthLabel(exportMonth)}
+          </a>
+        </div>
+      </div>
 
       <div className="card list pad-top">
         <button
