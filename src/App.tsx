@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChartPie, Ellipsis, ListOrdered, Plus, Target } from "lucide-react";
+import { ChartPie, ChevronRight, Ellipsis, Inbox as InboxIcon, ListOrdered, Plus, Target } from "lucide-react";
 import type { Category, CategoryGroup, Expense, User } from "../shared/types";
 import { api, ApiError } from "./api";
 import { Login } from "./screens/Login";
@@ -9,6 +9,7 @@ import { Overview } from "./screens/Overview";
 import { Budget } from "./screens/Budget";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Toast, type ToastData } from "./components/Toast";
+import { Inbox } from "./components/Inbox";
 
 export interface Catalog {
   groups: CategoryGroup[];
@@ -28,6 +29,8 @@ export default function App() {
   const [sheet, setSheet] = useState<{ expense?: Expense } | null>(null);
   const [version, setVersion] = useState(0); // збільшується після кожної зміни — екрани перечитують дані
   const [toast, setToast] = useState<ToastData | null>(null);
+  const [inbox, setInbox] = useState<Expense[]>([]);
+  const [showInbox, setShowInbox] = useState(false);
 
   useEffect(() => {
     api.me().then(setMe).catch((e) => setMe(e instanceof ApiError && e.status === 401 ? null : null));
@@ -50,11 +53,29 @@ export default function App() {
     api.tags().then(setTags);
   }, [me, loadCatalog]);
 
+  const loadInbox = useCallback(() => {
+    api.inbox().then(setInbox).catch(() => {});
+  }, []);
+
+  // нові списання з Моно: при відкритті, при поверненні в застосунок і раз на хвилину
+  useEffect(() => {
+    if (!me) return;
+    loadInbox();
+    const t = setInterval(loadInbox, 60_000);
+    const onVisible = () => document.visibilityState === "visible" && loadInbox();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [me, loadInbox]);
+
   const changed = useCallback((message?: string, undo?: () => Promise<unknown>) => {
     setVersion((v) => v + 1);
     api.tags().then(setTags);
+    loadInbox();
     if (message) setToast({ message, undo, key: Date.now() });
-  }, []);
+  }, [loadInbox]);
 
   if (me === undefined) return <div className="splash" />;
   if (me === null) return <Login onLogin={setMe} />;
@@ -65,6 +86,15 @@ export default function App() {
   return (
     <div className="app">
       <main className="screen">
+        {inbox.length > 0 && (
+          <button className="inbox-banner" onClick={() => setShowInbox(true)}>
+            <InboxIcon size={20} />
+            <span>
+              Нові з Моно: <strong>{inbox.length}</strong> — обери категорію
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        )}
         {tab === "register" && (
           <Register
             me={me}
@@ -104,6 +134,15 @@ export default function App() {
             setSheet(null);
             changed(message, undo);
           }}
+        />
+      )}
+      {showInbox && !sheet && (
+        <Inbox
+          items={inbox}
+          catalog={catalog}
+          onOpen={(expense) => setSheet({ expense })}
+          onClose={() => setShowInbox(false)}
+          onChanged={(message, undo) => changed(message, undo)}
         />
       )}
       {toast && <Toast data={toast} onDone={() => setToast(null)} onUndone={() => changed()} />}

@@ -4,6 +4,7 @@ import type { Category, User } from "../../shared/types";
 import { api } from "../api";
 import type { Catalog } from "../App";
 import { CategoryIcon, ICONS } from "../icons";
+import { MonoSettings } from "../components/MonoSettings";
 import { monthLabel, shiftMonth, todayIso } from "../format";
 
 interface Props {
@@ -25,6 +26,11 @@ export function More({ me, catalog, onCatalogChange, onLogout }: Props) {
       </header>
 
       <div className="section-head">
+        <h2>Monobank</h2>
+      </div>
+      <MonoSettings />
+
+      <div className="section-head pad-top">
         <h2>Категорії</h2>
         <button className="btn small" onClick={() => setEditing("new")}>
           <Plus size={16} /> Нова

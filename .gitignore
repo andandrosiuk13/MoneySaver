@@ -10,3 +10,4 @@ secrets/
 *.xlsx
 .wrangler/
 .import/
+.dev.vars

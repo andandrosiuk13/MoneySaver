@@ -1,4 +1,4 @@
-import type { BudgetMonth, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
+import type { BudgetMonth, MonoStatus, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -42,5 +42,13 @@ export const api = {
     call(`/budget/${month}/${categoryId}`, { method: "PUT", body: body({ amount }) }),
   fillBudget: (month: string, from: "previous" | "avg3") =>
     call<{ ok: true; from: string }>(`/budget/${month}/fill`, { method: "POST", body: body({ from }) }),
+  inbox: () => call<Expense[]>("/inbox"),
+  rejectExpense: (id: string) => call(`/expenses/${id}/reject`, { method: "POST" }),
+  unrejectExpense: (id: string) => call(`/expenses/${id}/unreject`, { method: "POST" }),
+  mono: () => call<MonoStatus>("/mono"),
+  monoConnect: (token: string) => call<MonoStatus>("/mono/connect", { method: "POST", body: body({ token }) }),
+  monoSelect: (selected: string[]) => call<MonoStatus>("/mono/accounts", { method: "PUT", body: body({ selected }) }),
+  monoWebhook: () => call<MonoStatus>("/mono/webhook", { method: "POST" }),
+  monoDisconnect: () => call<MonoStatus>("/mono", { method: "DELETE" }),
   restoreExpense: (id: string) => call(`/expenses/${id}/restore`, { method: "POST" }),
 };

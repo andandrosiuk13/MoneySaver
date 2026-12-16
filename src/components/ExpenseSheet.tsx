@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Trash2, X } from "lucide-react";
+import { Ban, Trash2, X } from "lucide-react";
 import type { Expense, ExpenseInput, User } from "../../shared/types";
 import { api } from "../api";
 import type { Catalog } from "../App";
@@ -28,6 +28,7 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
   const [busy, setBusy] = useState(false);
   const tagInput = useRef<HTMLInputElement>(null);
 
+  const pending = expense?.status === "pending";
   const author = expense && expense.userId !== me.id ? users.find((u) => u.id === expense.userId)?.name : null;
 
   const active = catalog.categories.filter((c) => !c.archived || c.id === categoryId);
@@ -64,11 +65,23 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
     try {
       if (expense) {
         await api.updateExpense(expense.id, input);
-        onSaved("Зміни збережено");
+        onSaved(pending ? "Витрату зафіксовано" : "Зміни збережено");
       } else {
         await api.createExpense(input);
         onSaved("Витрату додано");
       }
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+
+  async function reject() {
+    if (!expense) return;
+    setBusy(true);
+    try {
+      await api.rejectExpense(expense.id);
+      onSaved("Не враховано як витрату", () => api.unrejectExpense(expense.id));
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -108,12 +121,21 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
     <div className="sheet-backdrop" onClick={onClose}>
       <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={save}>
         <div className="sheet-head">
-          <h2>{expense ? "Витрата" : "Нова витрата"}</h2>
+          <h2>{pending ? "Операція з Моно" : expense ? "Витрата" : "Нова витрата"}</h2>
           <button type="button" className="icon-btn" aria-label="Закрити" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
         {author && <p className="muted small">Внесла / вніс: {author}</p>}
+        {expense?.merchant && (
+          <p className="merchant">
+            {expense.merchant}
+            {expense.currencyCode && expense.currencyCode !== 980 && expense.operationAmount
+              ? ` · ${expense.operationAmount} ${currency(expense.currencyCode)}`
+              : ""}
+            {!categoryId && pending ? " · категорію не вгадано" : ""}
+          </p>
+        )}
 
         <label className="amount">
           <input
@@ -204,16 +226,24 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
         {error && <p className="error">{error}</p>}
 
         <div className="sheet-actions">
-          {expense && (
+          {pending && (
+            <button type="button" className="btn" onClick={reject} disabled={busy}>
+              <Ban size={18} /> Не витрата
+            </button>
+          )}
+          {expense && !pending && (
             <button type="button" className="btn danger" onClick={remove} disabled={busy} aria-label="Видалити">
               <Trash2 size={18} />
             </button>
           )}
           <button className="btn primary grow" disabled={busy}>
-            {busy ? "Зберігаю…" : expense ? "Зберегти" : "Додати"}
+            {busy ? "Зберігаю…" : pending ? "Підтвердити" : expense ? "Зберегти" : "Додати"}
           </button>
         </div>
       </form>
     </div>
   );
 }
+
+const CURRENCIES: Record<number, string> = { 840: "USD", 978: "EUR", 985: "PLN", 826: "GBP", 203: "CZK", 941: "RSD" };
+const currency = (code: number) => CURRENCIES[code] ?? String(code);

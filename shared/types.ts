@@ -32,6 +32,26 @@ export interface Expense {
   compensated: boolean;
   source: "manual" | "mono" | "import";
   status: "confirmed" | "pending" | "rejected";
+  merchant?: string | null; // опис операції з Моно
+  mcc?: number | null;
+  operationAmount?: number | null; // у валюті операції
+  currencyCode?: number | null; // ISO 4217, 980 = грн
+}
+
+export interface MonoAccount {
+  id: string;
+  type: string;
+  currencyCode: number;
+  pan: string;
+}
+
+export interface MonoStatus {
+  connected: boolean;
+  clientName?: string;
+  accounts?: MonoAccount[];
+  selected?: string[];
+  webhookSetAt?: string | null;
+  lastEventAt?: string | null;
 }
 
 export type ExpenseInput = Pick<Expense, "date" | "amount" | "categoryId" | "comment" | "tags" | "compensated">;

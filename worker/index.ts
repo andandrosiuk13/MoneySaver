@@ -12,9 +12,11 @@ import {
 } from "./auth";
 import { fillBudget, getBudget, setLimit } from "./budget";
 import { exportMonth } from "./export";
+import { learnRule, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
 
 interface Env {
   DB: D1Database;
+  TOKEN_KEY?: string;
 }
 
 type Me = { id: string; login: string; name: string };
@@ -162,6 +164,10 @@ function rowToExpense(r: any, tags: Map<string, string[]>): Expense {
     compensated: Boolean(r.compensated),
     source: r.source,
     status: r.status,
+    merchant: r.merchant ?? null,
+    mcc: r.mcc ?? null,
+    operationAmount: r.operation_amount ?? null,
+    currencyCode: r.currency_code ?? null,
   };
 }
 
@@ -185,7 +191,7 @@ async function listExpenses(url: URL, env: Env, me: Me) {
   const to = url.searchParams.get("to");
   const who = (url.searchParams.get("who") ?? "all") as Who;
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
-  const where = ["e.deleted_at IS NULL", "e.status <> 'rejected'"];
+  const where = ["e.deleted_at IS NULL", "e.status = 'confirmed'"];
   const vals: unknown[] = [];
   if (from && DATE_RE.test(from)) (where.push("e.date >= ?"), vals.push(from));
   if (to && DATE_RE.test(to)) (where.push("e.date <= ?"), vals.push(to));
@@ -234,7 +240,9 @@ async function createExpense(req: Request, env: Env, me: Me) {
 
 async function updateExpense(req: Request, env: Env, id: string) {
   // Редагувати можна і свої, і партнерські витрати: облік спільний
-  const exists = await env.DB.prepare("SELECT id FROM expenses WHERE id = ? AND deleted_at IS NULL").bind(id).first();
+  const exists = await env.DB.prepare("SELECT id, merchant FROM expenses WHERE id = ? AND deleted_at IS NULL")
+    .bind(id)
+    .first<{ id: string; merchant: string | null }>();
   if (!exists) return fail(404, "Витрату не знайдено");
   const input = parseExpenseInput(await readJson(req));
   if (typeof input === "string") return fail(400, input);
@@ -246,7 +254,27 @@ async function updateExpense(req: Request, env: Env, id: string) {
     ).bind(input.date, input.amount, input.categoryId, input.comment, input.compensated ? 1 : 0, id),
     ...tagStatements(env, id, input.tags),
   ]);
+  // підтвердження або правка операції з Моно навчає підказки
+  await learnRule(env.DB, exists.merchant, input.categoryId);
   return json({ ok: true });
+}
+
+async function setStatus(env: Env, id: string, from: string, to: string) {
+  const res = await env.DB.prepare("UPDATE expenses SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?")
+    .bind(to, id, from)
+    .run();
+  if (!res.meta.changes) return fail(404, "Операцію не знайдено");
+  return json({ ok: true });
+}
+
+async function inbox(env: Env, me: Me) {
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM expenses WHERE status = 'pending' AND deleted_at IS NULL AND user_id = ? ORDER BY date DESC, created_at DESC LIMIT 200",
+  )
+    .bind(me.id)
+    .all<any>();
+  const tags = await loadTags(env, results.map((r) => r.id));
+  return json(results.map((r) => rowToExpense(r, tags)));
 }
 
 async function deleteExpense(env: Env, id: string) {
@@ -281,6 +309,8 @@ async function handle(req: Request, env: Env): Promise<Response> {
   const m = req.method;
 
   if (path === "/api/login" && m === "POST") return login(req, env);
+  const hook = path.match(/^\/api\/mono\/hook\/([0-9a-f]{32})$/);
+  if (hook && (m === "GET" || m === "POST")) return monoHook(req, env, hook[1]);
   if (path === "/api/logout" && m === "POST") return logout(req, env);
 
   const me = await userFromToken(env.DB, readCookie(req, COOKIE));
@@ -293,6 +323,12 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (path === "/api/tags" && m === "GET") return listTags(env);
   if (path === "/api/expenses" && m === "GET") return listExpenses(url, env, me);
   if (path === "/api/expenses" && m === "POST") return createExpense(req, env, me);
+  if (path === "/api/inbox" && m === "GET") return inbox(env, me);
+  if (path === "/api/mono" && m === "GET") return monoStatus(env, me.id);
+  if (path === "/api/mono" && m === "DELETE") return monoDisconnect(env, me.id);
+  if (path === "/api/mono/connect" && m === "POST") return monoConnect(req, env, me.id);
+  if (path === "/api/mono/accounts" && m === "PUT") return monoSelect(req, env, me.id);
+  if (path === "/api/mono/webhook" && m === "POST") return monoRegisterWebhook(req, env, me.id);
 
   let match = path.match(/^\/api\/export\/(\d{4}-\d{2})\.xlsx$/);
   if (match && m === "GET") return exportMonth(env.DB, match[1]);
@@ -307,9 +343,11 @@ async function handle(req: Request, env: Env): Promise<Response> {
   match = path.match(/^\/api\/categories\/(\d+)$/);
   if (match && m === "PATCH") return updateCategory(req, env, Number(match[1]));
 
-  match = path.match(/^\/api\/expenses\/([0-9a-f-]{36})(\/restore)?$/);
+  match = path.match(/^\/api\/expenses\/([0-9a-f-]{36})(\/restore|\/reject|\/unreject)?$/);
   if (match) {
-    if (match[2] && m === "POST") return restoreExpense(env, match[1]);
+    if (match[2] === "/restore" && m === "POST") return restoreExpense(env, match[1]);
+    if (match[2] === "/reject" && m === "POST") return setStatus(env, match[1], "pending", "rejected");
+    if (match[2] === "/unreject" && m === "POST") return setStatus(env, match[1], "rejected", "pending");
     if (!match[2] && m === "PATCH") return updateExpense(req, env, match[1]);
     if (!match[2] && m === "DELETE") return deleteExpense(env, match[1]);
   }
