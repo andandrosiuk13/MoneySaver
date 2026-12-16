@@ -1,55 +1,324 @@
 {
-  "_про_файл": "Стартовий довідник категорій, взятий з Довідники\\Категорії.xlsx (BI-проєкт). icon = назва іконки з набору Lucide (lucide.dev). sources = як категорія називалась в історичних вивантаженнях. Чернетка: остаточний склад погоджує Андрій.",
+  "_про_файл": "Довідник категорій, погоджений Андрієм 2026-12-16. icon = назва іконки Lucide. sources = старі назви з історичних вивантажень; source_tags = тег, що додається при імпорті рядка з такою старою категорією.",
   "groups": [
-    { "name": "Їжа",         "color": "#E8833A" },
-    { "name": "Дім",         "color": "#5B8DEF" },
-    { "name": "Транспорт",   "color": "#3FB6A8" },
-    { "name": "Здоров'я",    "color": "#E5566B" },
-    { "name": "Одяг",        "color": "#9B6EE8" },
-    { "name": "Догляд",      "color": "#E77FC1" },
-    { "name": "Дозвілля",    "color": "#F2B33D" },
-    { "name": "Підписки",    "color": "#6C7A92" },
-    { "name": "Подарунки",   "color": "#D9534F" },
-    { "name": "Котік",       "color": "#B08155" },
-    { "name": "Весілля",     "color": "#C9A227" },
-    { "name": "Розвиток",    "color": "#4AA3DF" },
-    { "name": "Інше",        "color": "#8E959E" },
-    { "name": "Заощадження", "color": "#2E9E6A" }
+    {
+      "name": "Їжа",
+      "color": "#E8833A"
+    },
+    {
+      "name": "Дім",
+      "color": "#5B8DEF"
+    },
+    {
+      "name": "Транспорт",
+      "color": "#3FB6A8"
+    },
+    {
+      "name": "Здоров'я",
+      "color": "#E5566B"
+    },
+    {
+      "name": "Одяг",
+      "color": "#9B6EE8"
+    },
+    {
+      "name": "Догляд",
+      "color": "#E77FC1"
+    },
+    {
+      "name": "Дозвілля",
+      "color": "#F2B33D"
+    },
+    {
+      "name": "Підписки",
+      "color": "#6C7A92"
+    },
+    {
+      "name": "Подарунки",
+      "color": "#D9534F"
+    },
+    {
+      "name": "Котік",
+      "color": "#B08155"
+    },
+    {
+      "name": "Весілля",
+      "color": "#C9A227"
+    },
+    {
+      "name": "Розвиток",
+      "color": "#4AA3DF"
+    },
+    {
+      "name": "Інше",
+      "color": "#8E959E"
+    },
+    {
+      "name": "Заощадження",
+      "color": "#2E9E6A"
+    }
   ],
   "categories": [
-    { "name": "Продукти",    "group": "Їжа",         "type": "expense", "icon": "shopping-basket", "sources": ["Продукти"] },
-    { "name": "Ресторан",    "group": "Їжа",         "type": "expense", "icon": "utensils",        "sources": ["Ресторан"] },
-    { "name": "МХП",         "group": "Їжа",         "type": "expense", "icon": "soup",            "sources": ["МХП"] },
-    { "name": "Кава",        "group": "Їжа",         "type": "expense", "icon": "coffee",          "sources": ["Кава"] },
-    { "name": "Дім",         "group": "Дім",         "type": "expense", "icon": "house",           "sources": ["Дім"] },
-    { "name": "Побут",       "group": "Дім",         "type": "expense", "icon": "sofa",            "sources": ["Побут"] },
-    { "name": "Транспорт",   "group": "Транспорт",   "type": "expense", "icon": "bus",             "sources": ["Таксі", "Проїзд"] },
-    { "name": "Паливо",      "group": "Транспорт",   "type": "expense", "icon": "fuel",            "sources": ["Паливо"] },
-    { "name": "Автосервіс",  "group": "Транспорт",   "type": "expense", "icon": "wrench",          "sources": ["Автосервіс"] },
-    { "name": "Здоров'я",    "group": "Здоров'я",    "type": "expense", "icon": "heart-pulse",     "sources": ["Здоров'я"] },
-    { "name": "Спорт",       "group": "Здоров'я",    "type": "expense", "icon": "dumbbell",        "sources": ["Спорт"] },
-    { "name": "Одяг",        "group": "Одяг",        "type": "expense", "icon": "shirt",           "sources": ["Одяг"] },
-    { "name": "Догляд",      "group": "Догляд",      "type": "expense", "icon": "sparkles",        "sources": ["Догляд", "Гігієна"], "_примітка": "Гігієна є в даних (16 рядків, 10 570 грн), але відсутня в довіднику BI. Пропозиція: злити в Догляд." },
-    { "name": "Розваги",     "group": "Дозвілля",    "type": "expense", "icon": "party-popper",    "sources": ["Розваги", "Дозвілля", "Хобі", "Рибалка"] },
-    { "name": "Подорожі",    "group": "Дозвілля",    "type": "expense", "icon": "plane",           "sources": ["Подорожі"] },
-    { "name": "Підписки",    "group": "Підписки",    "type": "expense", "icon": "repeat",          "sources": ["Підписки"] },
-    { "name": "Подарунки",   "group": "Подарунки",   "type": "expense", "icon": "gift",            "sources": ["Подарунки"] },
-    { "name": "Котік",       "group": "Котік",       "type": "expense", "icon": "cat",             "sources": ["Котік"] },
-    { "name": "Весілля",     "group": "Весілля",     "type": "expense", "icon": "gem",             "sources": ["Весілля", "Весіллячко"] },
-    { "name": "Освіта",      "group": "Розвиток",    "type": "expense", "icon": "graduation-cap",  "sources": ["Освіта", "Книги"] },
-    { "name": "Перемога",    "group": "Інше",        "type": "expense", "icon": "shield",          "sources": ["Перемога"] },
-    { "name": "Доставка",    "group": "Інше",        "type": "expense", "icon": "package",         "sources": ["Доставка"] },
-    { "name": "Шкідливе",    "group": "Інше",        "type": "expense", "icon": "wine",            "sources": ["Алко", "Цигарки"] },
-    { "name": "Інше",        "group": "Інше",        "type": "expense", "icon": "ellipsis",        "sources": ["Інше", "Борг перед собою"] },
-    { "name": "Накопичення", "group": "Заощадження", "type": "saving",  "icon": "piggy-bank",      "sources": ["Накопичення"] },
-    { "name": "Депозит",     "group": "Заощадження", "type": "saving",  "icon": "landmark",        "sources": ["Депозит"] },
-    { "name": "Інвестиції",  "group": "Заощадження", "type": "saving",  "icon": "trending-up",     "sources": ["Інвестиції прямі", "Інвестиції непрямі"] }
+    {
+      "name": "Продукти",
+      "group": "Їжа",
+      "type": "expense",
+      "icon": "shopping-basket",
+      "sources": [
+        "Продукти"
+      ]
+    },
+    {
+      "name": "Ресторан",
+      "group": "Їжа",
+      "type": "expense",
+      "icon": "utensils",
+      "sources": [
+        "Ресторан"
+      ]
+    },
+    {
+      "name": "МХП",
+      "group": "Їжа",
+      "type": "expense",
+      "icon": "soup",
+      "sources": [
+        "МХП"
+      ]
+    },
+    {
+      "name": "Кава",
+      "group": "Їжа",
+      "type": "expense",
+      "icon": "coffee",
+      "sources": [
+        "Кава"
+      ]
+    },
+    {
+      "name": "Дім",
+      "group": "Дім",
+      "type": "expense",
+      "icon": "house",
+      "sources": [
+        "Дім"
+      ]
+    },
+    {
+      "name": "Побут",
+      "group": "Дім",
+      "type": "expense",
+      "icon": "sofa",
+      "sources": [
+        "Побут"
+      ]
+    },
+    {
+      "name": "Транспорт",
+      "group": "Транспорт",
+      "type": "expense",
+      "icon": "bus",
+      "sources": [
+        "Таксі",
+        "Проїзд"
+      ]
+    },
+    {
+      "name": "Авто",
+      "group": "Транспорт",
+      "type": "expense",
+      "icon": "car",
+      "sources": [
+        "Паливо",
+        "Автосервіс"
+      ],
+      "source_tags": {
+        "Паливо": "Заправка"
+      }
+    },
+    {
+      "name": "Здоров'я",
+      "group": "Здоров'я",
+      "type": "expense",
+      "icon": "heart-pulse",
+      "sources": [
+        "Здоров'я"
+      ]
+    },
+    {
+      "name": "Спорт",
+      "group": "Здоров'я",
+      "type": "expense",
+      "icon": "dumbbell",
+      "sources": [
+        "Спорт"
+      ]
+    },
+    {
+      "name": "Одяг",
+      "group": "Одяг",
+      "type": "expense",
+      "icon": "shirt",
+      "sources": [
+        "Одяг"
+      ]
+    },
+    {
+      "name": "Догляд",
+      "group": "Догляд",
+      "type": "expense",
+      "icon": "sparkles",
+      "sources": [
+        "Догляд",
+        "Гігієна"
+      ]
+    },
+    {
+      "name": "Розваги",
+      "group": "Дозвілля",
+      "type": "expense",
+      "icon": "party-popper",
+      "sources": [
+        "Розваги",
+        "Дозвілля",
+        "Хобі",
+        "Рибалка"
+      ]
+    },
+    {
+      "name": "Подорожі",
+      "group": "Дозвілля",
+      "type": "expense",
+      "icon": "plane",
+      "sources": [
+        "Подорожі"
+      ]
+    },
+    {
+      "name": "Підписки",
+      "group": "Підписки",
+      "type": "expense",
+      "icon": "repeat",
+      "sources": [
+        "Підписки"
+      ]
+    },
+    {
+      "name": "Подарунки",
+      "group": "Подарунки",
+      "type": "expense",
+      "icon": "gift",
+      "sources": [
+        "Подарунки"
+      ]
+    },
+    {
+      "name": "Котік",
+      "group": "Котік",
+      "type": "expense",
+      "icon": "cat",
+      "sources": [
+        "Котік"
+      ]
+    },
+    {
+      "name": "Весілля",
+      "group": "Весілля",
+      "type": "expense",
+      "icon": "gem",
+      "sources": [
+        "Весілля",
+        "Весіллячко"
+      ]
+    },
+    {
+      "name": "Освіта",
+      "group": "Розвиток",
+      "type": "expense",
+      "icon": "graduation-cap",
+      "sources": [
+        "Освіта",
+        "Книги"
+      ]
+    },
+    {
+      "name": "Перемога",
+      "group": "Інше",
+      "type": "expense",
+      "icon": "shield",
+      "sources": [
+        "Перемога"
+      ]
+    },
+    {
+      "name": "Доставка",
+      "group": "Інше",
+      "type": "expense",
+      "icon": "package",
+      "sources": [
+        "Доставка"
+      ],
+      "_примітка": "Поштові витрати (Нова Пошта тощо)."
+    },
+    {
+      "name": "Інше",
+      "group": "Інше",
+      "type": "expense",
+      "icon": "ellipsis",
+      "sources": [
+        "Інше",
+        "Борг перед собою",
+        "Алко",
+        "Цигарки"
+      ]
+    },
+    {
+      "name": "Накопичення",
+      "group": "Заощадження",
+      "type": "saving",
+      "icon": "piggy-bank",
+      "sources": [
+        "Накопичення"
+      ]
+    },
+    {
+      "name": "Депозит",
+      "group": "Заощадження",
+      "type": "saving",
+      "icon": "landmark",
+      "sources": [
+        "Депозит"
+      ]
+    },
+    {
+      "name": "Інвестиції",
+      "group": "Заощадження",
+      "type": "saving",
+      "icon": "trending-up",
+      "sources": [
+        "Інвестиції прямі",
+        "Інвестиції непрямі"
+      ]
+    }
   ],
   "tag_aliases": {
-    "Парковка": ["Паркінг", "Паркування"],
-    "Xbox": ["Хбокс", "Хбох"],
-    "Весілля": ["ВесіллЯ"],
-    "Звʼязок": ["Мобіла"],
-    "iCloud": ["Айклауд", "Дод. памʼять"]
+    "Парковка": [
+      "Паркінг",
+      "Паркування"
+    ],
+    "Xbox": [
+      "Хбокс",
+      "Хбох"
+    ],
+    "Весілля": [
+      "ВесіллЯ"
+    ],
+    "Звʼязок": [
+      "Мобіла"
+    ],
+    "iCloud": [
+      "Айклауд",
+      "Дод. памʼять"
+    ]
   }
 }

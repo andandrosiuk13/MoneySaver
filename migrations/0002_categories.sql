@@ -1,0 +1,42 @@
+-- Згенеровано scripts/seed-sql.mjs з data/categories.seed.json. Не правити руками.
+
+INSERT INTO category_groups (id, name, color, sort) VALUES (1, 'Їжа', '#E8833A', 0);
+INSERT INTO category_groups (id, name, color, sort) VALUES (2, 'Дім', '#5B8DEF', 1);
+INSERT INTO category_groups (id, name, color, sort) VALUES (3, 'Транспорт', '#3FB6A8', 2);
+INSERT INTO category_groups (id, name, color, sort) VALUES (4, 'Здоров''я', '#E5566B', 3);
+INSERT INTO category_groups (id, name, color, sort) VALUES (5, 'Одяг', '#9B6EE8', 4);
+INSERT INTO category_groups (id, name, color, sort) VALUES (6, 'Догляд', '#E77FC1', 5);
+INSERT INTO category_groups (id, name, color, sort) VALUES (7, 'Дозвілля', '#F2B33D', 6);
+INSERT INTO category_groups (id, name, color, sort) VALUES (8, 'Підписки', '#6C7A92', 7);
+INSERT INTO category_groups (id, name, color, sort) VALUES (9, 'Подарунки', '#D9534F', 8);
+INSERT INTO category_groups (id, name, color, sort) VALUES (10, 'Котік', '#B08155', 9);
+INSERT INTO category_groups (id, name, color, sort) VALUES (11, 'Весілля', '#C9A227', 10);
+INSERT INTO category_groups (id, name, color, sort) VALUES (12, 'Розвиток', '#4AA3DF', 11);
+INSERT INTO category_groups (id, name, color, sort) VALUES (13, 'Інше', '#8E959E', 12);
+INSERT INTO category_groups (id, name, color, sort) VALUES (14, 'Заощадження', '#2E9E6A', 13);
+
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (1, 'Продукти', 1, 'expense', 'shopping-basket', 0);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (2, 'Ресторан', 1, 'expense', 'utensils', 1);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (3, 'МХП', 1, 'expense', 'soup', 2);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (4, 'Кава', 1, 'expense', 'coffee', 3);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (5, 'Дім', 2, 'expense', 'house', 4);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (6, 'Побут', 2, 'expense', 'sofa', 5);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (7, 'Транспорт', 3, 'expense', 'bus', 6);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (8, 'Авто', 3, 'expense', 'car', 7);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (9, 'Здоров''я', 4, 'expense', 'heart-pulse', 8);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (10, 'Спорт', 4, 'expense', 'dumbbell', 9);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (11, 'Одяг', 5, 'expense', 'shirt', 10);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (12, 'Догляд', 6, 'expense', 'sparkles', 11);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (13, 'Розваги', 7, 'expense', 'party-popper', 12);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (14, 'Подорожі', 7, 'expense', 'plane', 13);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (15, 'Підписки', 8, 'expense', 'repeat', 14);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (16, 'Подарунки', 9, 'expense', 'gift', 15);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (17, 'Котік', 10, 'expense', 'cat', 16);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (18, 'Весілля', 11, 'expense', 'gem', 17);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (19, 'Освіта', 12, 'expense', 'graduation-cap', 18);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (20, 'Перемога', 13, 'expense', 'shield', 19);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (21, 'Доставка', 13, 'expense', 'package', 20);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (22, 'Інше', 13, 'expense', 'ellipsis', 21);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (23, 'Накопичення', 14, 'saving', 'piggy-bank', 22);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (24, 'Депозит', 14, 'saving', 'landmark', 23);
+INSERT INTO categories (id, name, group_id, type, icon, sort) VALUES (25, 'Інвестиції', 14, 'saving', 'trending-up', 24);

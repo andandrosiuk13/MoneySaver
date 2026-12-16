@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4F5BD5"/>
+  <circle cx="256" cy="256" r="132" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="44"/>
+  <path d="M256 124a132 132 0 0 1 125 90" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round"/>
+  <text x="256" y="300" text-anchor="middle" font-family="-apple-system, Segoe UI, Arial, sans-serif" font-size="120" font-weight="700" fill="#fff">₴</text>
+</svg>

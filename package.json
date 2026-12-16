@@ -1,0 +1,36 @@
+{
+  "name": "moneysaver",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "wrangler dev --port 8787",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "db:seed-sql": "node scripts/seed-sql.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply moneysaver --local",
+    "db:migrate:remote": "wrangler d1 migrations apply moneysaver --remote",
+    "user:add": "node scripts/add-user.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "wrangler": "^4.174.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261210.1": true,
+    "esbuild@0.28.2": true
+  }
+}
