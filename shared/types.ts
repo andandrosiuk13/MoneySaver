@@ -37,3 +37,11 @@ export interface Expense {
 export type ExpenseInput = Pick<Expense, "date" | "amount" | "categoryId" | "comment" | "tags" | "compensated">;
 
 export type Who = "me" | "partner" | "all";
+
+/** Бюджет місяця: ключ — id категорії (-1 = без категорії), значення — гривні. */
+export interface BudgetMonth {
+  month: string;
+  limits: Record<number, number>;
+  spent: Record<number, number>;
+  avg3: Record<number, number>;
+}

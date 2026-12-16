@@ -5,8 +5,8 @@ import { api, ApiError } from "./api";
 import { Login } from "./screens/Login";
 import { Register } from "./screens/Register";
 import { More } from "./screens/More";
-import { Placeholder } from "./screens/Placeholder";
 import { Overview } from "./screens/Overview";
+import { Budget } from "./screens/Budget";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Toast, type ToastData } from "./components/Toast";
 
@@ -76,9 +76,7 @@ export default function App() {
           />
         )}
         {tab === "overview" && <Overview me={me} partner={partner} catalog={catalog} version={version} />}
-        {tab === "budget" && (
-          <Placeholder title="Бюджет" icon={Target} text="Ліміти по категоріях і переліміт зʼявляться на етапі 3." />
-        )}
+        {tab === "budget" && <Budget catalog={catalog} version={version} />}
         {tab === "more" && (
           <More me={me} catalog={catalog} onCatalogChange={loadCatalog} onLogout={() => setMe(null)} />
         )}

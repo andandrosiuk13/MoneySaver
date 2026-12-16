@@ -10,6 +10,7 @@ import {
   sessionCookie,
   userFromToken,
 } from "./auth";
+import { fillBudget, getBudget, setLimit } from "./budget";
 
 interface Env {
   DB: D1Database;
@@ -292,7 +293,14 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (path === "/api/expenses" && m === "GET") return listExpenses(url, env, me);
   if (path === "/api/expenses" && m === "POST") return createExpense(req, env, me);
 
-  let match = path.match(/^\/api\/categories\/(\d+)$/);
+  let match = path.match(/^\/api\/budget\/(\d{4}-\d{2})$/);
+  if (match && m === "GET") return getBudget(env.DB, match[1]);
+  match = path.match(/^\/api\/budget\/(\d{4}-\d{2})\/fill$/);
+  if (match && m === "POST") return fillBudget(env.DB, match[1], req);
+  match = path.match(/^\/api\/budget\/(\d{4}-\d{2})\/(\d+)$/);
+  if (match && m === "PUT") return setLimit(env.DB, match[1], Number(match[2]), req);
+
+  match = path.match(/^\/api\/categories\/(\d+)$/);
   if (match && m === "PATCH") return updateCategory(req, env, Number(match[1]));
 
   match = path.match(/^\/api\/expenses\/([0-9a-f-]{36})(\/restore)?$/);

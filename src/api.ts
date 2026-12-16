@@ -1,4 +1,4 @@
-import type { Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
+import type { BudgetMonth, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -37,5 +37,10 @@ export const api = {
   createExpense: (e: ExpenseInput) => call<{ id: string }>("/expenses", { method: "POST", body: body(e) }),
   updateExpense: (id: string, e: ExpenseInput) => call(`/expenses/${id}`, { method: "PATCH", body: body(e) }),
   deleteExpense: (id: string) => call(`/expenses/${id}`, { method: "DELETE" }),
+  budget: (month: string) => call<BudgetMonth>(`/budget/${month}`),
+  setLimit: (month: string, categoryId: number, amount: number) =>
+    call(`/budget/${month}/${categoryId}`, { method: "PUT", body: body({ amount }) }),
+  fillBudget: (month: string, from: "previous" | "avg3") =>
+    call<{ ok: true; from: string }>(`/budget/${month}/fill`, { method: "POST", body: body({ from }) }),
   restoreExpense: (id: string) => call(`/expenses/${id}/restore`, { method: "POST" }),
 };
