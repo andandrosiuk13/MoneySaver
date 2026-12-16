@@ -6,6 +6,7 @@ import { Login } from "./screens/Login";
 import { Register } from "./screens/Register";
 import { More } from "./screens/More";
 import { Placeholder } from "./screens/Placeholder";
+import { Overview } from "./screens/Overview";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Toast, type ToastData } from "./components/Toast";
 
@@ -74,13 +75,7 @@ export default function App() {
             onOpen={(expense) => setSheet({ expense })}
           />
         )}
-        {tab === "overview" && (
-          <Placeholder
-            title="Огляд"
-            icon={ChartPie}
-            text="Пончик витрат за період з фільтрами. Склад екранів аналітики погоджуємо окремо."
-          />
-        )}
+        {tab === "overview" && <Overview me={me} partner={partner} catalog={catalog} version={version} />}
         {tab === "budget" && (
           <Placeholder title="Бюджет" icon={Target} text="Ліміти по категоріях і переліміт зʼявляться на етапі 3." />
         )}

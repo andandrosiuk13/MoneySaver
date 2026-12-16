@@ -237,3 +237,32 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); animation: slide-up 0.2s ease-out;
 }
 .toast button { color: #a5adff; font-weight: 600; min-height: 32px; }
+
+/* ---------- огляд ---------- */
+.head-row { display: flex; align-items: center; justify-content: space-between; }
+.btn.accent { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.chips.scroll button { flex: none; }
+.chips button.on { background: var(--accent); color: var(--accent-ink); }
+.donut-wrap { display: grid; place-items: center; padding: 12px 0 20px; }
+.donut { width: min(300px, 82vw); height: auto; overflow: visible; }
+.donut-skeleton { width: min(300px, 82vw); aspect-ratio: 1; border-radius: 50%; border: 34px solid var(--fill); animation: pulse 1.2s ease-in-out infinite; }
+.donut-pct { font-size: 11px; font-weight: 700; fill: #fff; pointer-events: none; }
+.donut-label { font-size: 12px; fill: var(--muted); }
+.donut-total { font-size: 26px; font-weight: 700; fill: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 4px; border-radius: 2px; background: var(--fill); margin-top: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 2px; }
+.row-right { display: grid; justify-items: end; }
+.breakdown .chev { transition: transform 0.2s; flex: none; }
+.breakdown.open .chev { transform: rotate(180deg); }
+.breakdown { border-bottom: 0.5px solid var(--line); }
+.breakdown:last-child { border-bottom: 0; }
+.breakdown .row { border-bottom: 0; }
+.tag-rows { padding: 0 14px 10px 62px; display: grid; gap: 6px; }
+.tag-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pad-note { margin: 10px 4px 0; }
+.filter-group { display: grid; gap: 6px; }
+.filter-group-name { justify-self: start; font-size: 14px; font-weight: 600; min-height: 28px; }
+.hint { margin: -8px 0 0; }
+.tag-filter.include { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); border-color: var(--ok); }
+.tag-filter.exclude { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); border-color: var(--danger); text-decoration: line-through; }

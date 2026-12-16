@@ -196,7 +196,7 @@ async function listExpenses(url: URL, env: Env, me: Me) {
   }
   const { results } = await env.DB.prepare(
     `SELECT e.* FROM expenses e LEFT JOIN categories c ON c.id = e.category_id
-     WHERE ${where.join(" AND ")} ORDER BY e.date DESC, e.created_at DESC LIMIT 2000`,
+     WHERE ${where.join(" AND ")} ORDER BY e.date DESC, e.created_at DESC LIMIT 10000`,
   )
     .bind(...vals)
     .all<any>();
