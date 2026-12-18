@@ -170,7 +170,7 @@ export async function suggest(db: D1Database, merchant: string, mcc: number | nu
   return { categoryId: cat?.id ?? null, tag: byMcc.tag ?? null };
 }
 
-export async function monoHook(req: Request, env: MonoEnv, secret: string) {
+export async function monoHook(req: Request, env: MonoEnv, secret: string, onNew: (userId: string) => void) {
   const conn = await env.DB.prepare("SELECT user_id, selected_json FROM mono_connections WHERE hook_secret = ?")
     .bind(secret)
     .first<{ user_id: string; selected_json: string }>();
@@ -205,6 +205,7 @@ export async function monoHook(req: Request, env: MonoEnv, secret: string) {
   if (res.meta.changes && tag) {
     await env.DB.prepare("INSERT OR IGNORE INTO expense_tags (expense_id, tag) VALUES (?, ?)").bind(id, tag).run();
   }
+  if (res.meta.changes) onNew(conn.user_id);
   return new Response("ok");
 }
 

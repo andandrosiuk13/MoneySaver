@@ -30,3 +30,36 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(e.request).then((r) => r || caches.match("/"))),
   );
 });
+
+// Push приходить без вмісту: деталі беремо з сервера вже на пристрої (за сесією користувача).
+async function showInbox() {
+  let title = "MoneySaver";
+  let body = "Відкрий «Вхідні», щоб перевірити нові операції";
+  try {
+    const res = await fetch("/api/inbox", { credentials: "same-origin" });
+    if (res.ok) {
+      const items = await res.json();
+      if (items.length) {
+        const it = items[0];
+        title = `${it.amount.toLocaleString("uk-UA")} ₴ · ${it.merchant || "Monobank"}`;
+        body = items.length > 1 ? `Обери категорію. Усього у «Вхідних»: ${items.length}` : "Обери категорію";
+      } else {
+        body = "Нових операцій немає";
+      }
+    }
+  } catch {}
+  await self.registration.showNotification(title, { body, icon: "/icon-192.png", tag: "inbox", renotify: true, data: "/?inbox" });
+}
+
+self.addEventListener("push", (e) => e.waitUntil(showInbox()));
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      if (!list.length) return self.clients.openWindow(e.notification.data);
+      list[0].postMessage("open-inbox");
+      return list[0].focus();
+    }),
+  );
+});

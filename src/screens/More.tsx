@@ -5,6 +5,8 @@ import { api } from "../api";
 import type { Catalog } from "../App";
 import { CategoryIcon, ICONS } from "../icons";
 import { MonoSettings } from "../components/MonoSettings";
+import { PushSettings } from "../components/PushSettings";
+import { disablePush } from "../push";
 import { monthLabel, shiftMonth, todayIso } from "../format";
 
 interface Props {
@@ -29,6 +31,11 @@ export function More({ me, catalog, onCatalogChange, onLogout }: Props) {
         <h2>Monobank</h2>
       </div>
       <MonoSettings />
+
+      <div className="section-head pad-top">
+        <h2>Сповіщення</h2>
+      </div>
+      <PushSettings />
 
       <div className="section-head pad-top">
         <h2>Категорії</h2>
@@ -90,6 +97,7 @@ export function More({ me, catalog, onCatalogChange, onLogout }: Props) {
         <button
           className="row"
           onClick={async () => {
+            await disablePush().catch(() => {});
             await api.logout();
             onLogout();
           }}

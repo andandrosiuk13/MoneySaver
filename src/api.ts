@@ -50,5 +50,9 @@ export const api = {
   monoSelect: (selected: string[]) => call<MonoStatus>("/mono/accounts", { method: "PUT", body: body({ selected }) }),
   monoWebhook: () => call<MonoStatus>("/mono/webhook", { method: "POST" }),
   monoDisconnect: () => call<MonoStatus>("/mono", { method: "DELETE" }),
+  pushKey: () => call<{ key: string }>("/push/key"),
+  pushSubscribe: (endpoint: string) => call("/push", { method: "POST", body: body({ endpoint }) }),
+  pushUnsubscribe: (endpoint: string) => call("/push", { method: "DELETE", body: body({ endpoint }) }),
+  pushTest: () => call("/push/test", { method: "POST" }),
   restoreExpense: (id: string) => call(`/expenses/${id}/restore`, { method: "POST" }),
 };

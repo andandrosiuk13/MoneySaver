@@ -30,7 +30,19 @@ export default function App() {
   const [version, setVersion] = useState(0); // збільшується після кожної зміни — екрани перечитують дані
   const [toast, setToast] = useState<ToastData | null>(null);
   const [inbox, setInbox] = useState<Expense[]>([]);
-  const [showInbox, setShowInbox] = useState(false);
+  const [showInbox, setShowInbox] = useState(() => location.search === "?inbox");
+
+  // відкриття зі сповіщення
+  useEffect(() => {
+    if (location.search) history.replaceState(null, "", "/");
+    const onMessage = (e: MessageEvent) => {
+      if (e.data !== "open-inbox") return;
+      loadInbox();
+      setShowInbox(true);
+    };
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
+  }, []);
 
   useEffect(() => {
     api.me().then(setMe).catch((e) => setMe(e instanceof ApiError && e.status === 401 ? null : null));

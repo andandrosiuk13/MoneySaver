@@ -13,10 +13,12 @@ import {
 import { fillBudget, getBudget, setLimit } from "./budget";
 import { exportMonth } from "./export";
 import { learnRule, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
+import { notifyUser, pushKey, pushSubscribe, pushTest, pushUnsubscribe } from "./push";
 
 interface Env {
   DB: D1Database;
   TOKEN_KEY?: string;
+  VAPID_JWK?: string;
 }
 
 type Me = { id: string; login: string; name: string };
@@ -318,14 +320,17 @@ async function listTags(env: Env) {
 
 // ---------- маршрутизація ----------
 
-async function handle(req: Request, env: Env): Promise<Response> {
+async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
   const m = req.method;
 
   if (path === "/api/login" && m === "POST") return login(req, env);
   const hook = path.match(/^\/api\/mono\/hook\/([0-9a-f]{32})$/);
-  if (hook && (m === "GET" || m === "POST")) return monoHook(req, env, hook[1]);
+  if (hook && (m === "GET" || m === "POST")) {
+    // сповіщення надсилаємо після відповіді: банк чекає лише кілька секунд
+    return monoHook(req, env, hook[1], (userId) => ctx.waitUntil(notifyUser(env, userId, url.origin)));
+  }
   if (path === "/api/logout" && m === "POST") return logout(req, env);
 
   const me = await userFromToken(env.DB, readCookie(req, COOKIE));
@@ -344,6 +349,11 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (path === "/api/mono/connect" && m === "POST") return monoConnect(req, env, me.id);
   if (path === "/api/mono/accounts" && m === "PUT") return monoSelect(req, env, me.id);
   if (path === "/api/mono/webhook" && m === "POST") return monoRegisterWebhook(req, env, me.id);
+
+  if (path === "/api/push/key" && m === "GET") return pushKey(env);
+  if (path === "/api/push" && m === "POST") return pushSubscribe(req, env, me.id);
+  if (path === "/api/push" && m === "DELETE") return pushUnsubscribe(req, env, me.id);
+  if (path === "/api/push/test" && m === "POST") return pushTest(req, env, me.id);
 
   let match = path.match(/^\/api\/export\/(\d{4}-\d{2})\.xlsx$/);
   if (match && m === "GET") return exportMonth(env.DB, match[1]);
@@ -370,9 +380,9 @@ async function handle(req: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(req, env): Promise<Response> {
+  async fetch(req, env, ctx): Promise<Response> {
     try {
-      return await handle(req, env);
+      return await handle(req, env, ctx);
     } catch (e) {
       console.error(e);
       return fail(500, "Помилка сервера");
