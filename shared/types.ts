@@ -58,6 +58,13 @@ export type ExpenseInput = Pick<Expense, "date" | "amount" | "categoryId" | "com
 
 export type Who = "me" | "partner" | "all";
 
+/** Аналітика: місяць → категорія (-1 = без категорії) → гривні. */
+export interface AnalyticsData {
+  months: Record<string, Record<number, number>>;
+  spendDays: Record<string, number>; // днів, коли були витрати
+  limits: Record<string, Record<number, number>>;
+}
+
 /** Бюджет місяця: ключ — id категорії (-1 = без категорії), значення — гривні. */
 export interface BudgetMonth {
   month: string;

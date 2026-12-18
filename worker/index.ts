@@ -10,6 +10,7 @@ import {
   sessionCookie,
   userFromToken,
 } from "./auth";
+import { getAnalytics } from "./analytics";
 import { fillBudget, getBudget, setLimit } from "./budget";
 import { exportMonth } from "./export";
 import { learnRule, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
@@ -343,6 +344,10 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
   if (path === "/api/tags" && m === "GET") return listTags(env);
   if (path === "/api/expenses" && m === "GET") return listExpenses(url, env, me);
   if (path === "/api/expenses" && m === "POST") return createExpense(req, env, me);
+  if (path === "/api/analytics" && m === "GET") {
+    const who = url.searchParams.get("who");
+    return getAnalytics(env.DB, who === "me" || who === "partner" ? who : "all", me.id);
+  }
   if (path === "/api/inbox" && m === "GET") return inbox(env, me);
   if (path === "/api/mono" && m === "GET") return monoStatus(env, me.id);
   if (path === "/api/mono" && m === "DELETE") return monoDisconnect(env, me.id);

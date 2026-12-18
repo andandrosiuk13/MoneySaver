@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChartPie, ChevronRight, Ellipsis, Inbox as InboxIcon, ListOrdered, Plus, Target } from "lucide-react";
+import { ChartColumn, ChartPie, ChevronRight, Ellipsis, Inbox as InboxIcon, ListOrdered, Plus, Target } from "lucide-react";
 import type { Category, CategoryGroup, Expense, User } from "../shared/types";
 import { api, ApiError } from "./api";
 import { Login } from "./screens/Login";
@@ -7,6 +7,7 @@ import { Register } from "./screens/Register";
 import { More } from "./screens/More";
 import { Overview } from "./screens/Overview";
 import { Budget } from "./screens/Budget";
+import { Analytics } from "./screens/Analytics";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Toast, type ToastData } from "./components/Toast";
 import { Inbox } from "./components/Inbox";
@@ -18,7 +19,7 @@ export interface Catalog {
   groupById: Map<number, CategoryGroup>;
 }
 
-type Tab = "overview" | "budget" | "register" | "more";
+type Tab = "overview" | "analytics" | "budget" | "register" | "more";
 
 export default function App() {
   const [me, setMe] = useState<User | null | undefined>(undefined);
@@ -118,6 +119,7 @@ export default function App() {
           />
         )}
         {tab === "overview" && <Overview me={me} partner={partner} catalog={catalog} version={version} />}
+        {tab === "analytics" && <Analytics me={me} partner={partner} catalog={catalog} version={version} />}
         {tab === "budget" && <Budget catalog={catalog} version={version} />}
         {tab === "more" && (
           <More me={me} catalog={catalog} onCatalogChange={loadCatalog} onLogout={() => setMe(null)} />
@@ -126,12 +128,13 @@ export default function App() {
 
       <nav className="tabbar">
         <TabButton icon={ChartPie} label="Огляд" active={tab === "overview"} onClick={() => setTab("overview")} />
+        <TabButton icon={ChartColumn} label="Аналітика" active={tab === "analytics"} onClick={() => setTab("analytics")} />
         <TabButton icon={Target} label="Бюджет" active={tab === "budget"} onClick={() => setTab("budget")} />
+        <TabButton icon={ListOrdered} label="Реєстр" active={tab === "register"} onClick={() => setTab("register")} />
+        <TabButton icon={Ellipsis} label="Ще" active={tab === "more"} onClick={() => setTab("more")} />
         <button className="tab-add" aria-label="Додати витрату" onClick={() => setSheet({})}>
           <Plus size={28} strokeWidth={2.25} />
         </button>
-        <TabButton icon={ListOrdered} label="Реєстр" active={tab === "register"} onClick={() => setTab("register")} />
-        <TabButton icon={Ellipsis} label="Ще" active={tab === "more"} onClick={() => setTab("more")} />
       </nav>
 
       {sheet && (

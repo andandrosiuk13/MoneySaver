@@ -1,4 +1,4 @@
-import type { BudgetMonth, MonoStatus, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
+import type { AnalyticsData, BudgetMonth, MonoStatus, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -42,6 +42,7 @@ export const api = {
     call(`/budget/${month}/${categoryId}`, { method: "PUT", body: body({ amount }) }),
   fillBudget: (month: string, from: "previous" | "avg3") =>
     call<{ ok: true; from: string }>(`/budget/${month}/fill`, { method: "POST", body: body({ from }) }),
+  analytics: (who: Who) => call<AnalyticsData>(`/analytics?who=${who}`),
   inbox: () => call<Expense[]>("/inbox"),
   rejectExpense: (id: string) => call(`/expenses/${id}/reject`, { method: "POST" }),
   unrejectExpense: (id: string) => call(`/expenses/${id}/unreject`, { method: "POST" }),
