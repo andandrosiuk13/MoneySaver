@@ -55,7 +55,7 @@ npx wrangler login
 npx wrangler d1 create moneysaver        # скопіювати database_id у wrangler.jsonc
 npx wrangler secret put TOKEN_KEY       # base64 від 32 випадкових байтів
 npm run db:migrate:remote
-npm run user:add -- andrii "Андрій" <пароль> --remote
+npm run user:add -- andrii "Андрій" --remote   # пароль спитає приховано; так само zhenia
 npm run deploy
 python scripts/import_history.py --remote
 ```

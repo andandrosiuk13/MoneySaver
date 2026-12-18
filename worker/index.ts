@@ -68,7 +68,16 @@ async function readJson(req: Request): Promise<any> {
 
 // ---------- обробники ----------
 
+const LOGIN_WINDOW_S = 15 * 60;
+const LOGIN_MAX_FAILS = 10;
+
 async function login(req: Request, env: Env) {
+  const ip = req.headers.get("CF-Connecting-IP") ?? "local";
+  const since = Math.floor(Date.now() / 1000) - LOGIN_WINDOW_S;
+  const fails = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND at > ?")
+    .bind(ip, since)
+    .first<{ n: number }>();
+  if ((fails?.n ?? 0) >= LOGIN_MAX_FAILS) return fail(429, "Забагато спроб. Спробуй за 15 хвилин");
   const body = await readJson(req);
   const loginName = String(body?.login ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");
@@ -77,7 +86,13 @@ async function login(req: Request, env: Env) {
     .first<{ id: string; login: string; name: string; pass_salt: string; pass_hash: string }>();
   // хешуємо навіть для неіснуючого логіна, щоб час відповіді не видавав, чи він є
   const hash = await hashPassword(password, row?.pass_salt ?? "00".repeat(16));
-  if (!row || !safeEqual(hash, row.pass_hash)) return fail(401, "Невірний логін або пароль");
+  if (!row || !safeEqual(hash, row.pass_hash)) {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM login_attempts WHERE at <= ?").bind(since),
+      env.DB.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(ip, since + LOGIN_WINDOW_S),
+    ]);
+    return fail(401, "Невірний логін або пароль");
+  }
   const token = await createSession(env.DB, row.id);
   const secure = new URL(req.url).protocol === "https:";
   return json({ id: row.id, login: row.login, name: row.name }, 200, { "Set-Cookie": sessionCookie(token, secure) });

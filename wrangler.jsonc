@@ -12,8 +12,7 @@
     {
       "binding": "DB",
       "database_name": "moneysaver",
-      // справжній id з'явиться після `wrangler d1 create moneysaver` (етап деплою)
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "74da0431-861a-42dc-88cc-c96d71f72aff",
       "migrations_dir": "migrations"
     }
   ]
