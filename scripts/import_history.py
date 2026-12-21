@@ -110,11 +110,11 @@ def main():
         # повторний імпорт: прибираємо нередаговані рядки цього місяця
         only = f" AND user_id = (SELECT id FROM users WHERE login = {q(USER)})" if USER else ""
         stmts.append(
-            "DELETE FROM expense_tags WHERE expense_id IN (SELECT id FROM expenses WHERE source = 'import' "
+            "DELETE FROM expense_tags WHERE expense_id IN (SELECT id FROM expenses WHERE source = 'import' AND external_id LIKE 'xlsx:%' "
             f"AND date LIKE {q(month + '%')} AND updated_at = created_at{only});"
         )
         stmts.append(
-            f"DELETE FROM expenses WHERE source = 'import' AND date LIKE {q(month + '%')} AND updated_at = created_at{only};"
+            f"DELETE FROM expenses WHERE source = 'import' AND external_id LIKE 'xlsx:%' AND date LIKE {q(month + '%')} AND updated_at = created_at{only};"
         )
         seen = Counter()
         for row in read_file(f):

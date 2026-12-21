@@ -11,3 +11,6 @@ secrets/
 .wrangler/
 .import/
 .dev.vars
+
+# сесія Telegram і токен застосунку — тільки на цьому компʼютері
+.telegram/

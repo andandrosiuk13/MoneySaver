@@ -11,6 +11,7 @@ import {
   userFromToken,
 } from "./auth";
 import { getAnalytics } from "./analytics";
+import { ingestTelegram } from "./telegram";
 import { fillBudget, getBudget, setLimit } from "./budget";
 import { exportMonth } from "./export";
 import { learnRule, monoBackfill, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
@@ -333,6 +334,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     return monoHook(req, env, hook[1], (userId) => ctx.waitUntil(notifyUser(env, userId, url.origin)));
   }
   if (path === "/api/logout" && m === "POST") return logout(req, env);
+  if (path === "/api/ingest/telegram" && m === "POST") return ingestTelegram(req, env.DB);
 
   const me = await userFromToken(env.DB, readCookie(req, COOKIE));
   if (!me) return fail(401, "Потрібно увійти");
