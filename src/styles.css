@@ -341,3 +341,8 @@ a.btn { text-decoration: none; white-space: nowrap; }
 .compare-bar { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--fill); margin: 6px 0 4px; }
 .compare-bar span { display: block; height: 100%; border-radius: 3px; }
 .compare-bar i { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--text); box-shadow: 0 0 0 1.5px var(--card); }
+.backfill { display: grid; gap: 8px; border-top: 0.5px solid var(--line); padding-top: 12px; }
+.backfill p { margin: 0; }
+.backfill input[type="date"] { flex: 1; min-width: 0; height: 48px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.backfill details { margin-top: 6px; display: grid; gap: 4px; }
+.backfill summary { cursor: pointer; font-weight: 600; }

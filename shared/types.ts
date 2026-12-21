@@ -54,6 +54,13 @@ export interface MonoStatus {
   lastEventAt?: string | null;
 }
 
+export interface BackfillResult {
+  added: number;
+  known: number; // уже були в застосунку
+  skipped: string[]; // такі самі сума і дата вже записані
+  doubtful: string[]; // додано з позначкою «можливо дубль»
+}
+
 export type ExpenseInput = Pick<Expense, "date" | "amount" | "categoryId" | "comment" | "tags" | "compensated">;
 
 export type Who = "me" | "partner" | "all";

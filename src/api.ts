@@ -1,4 +1,4 @@
-import type { AnalyticsData, BudgetMonth, MonoStatus, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
+import type { AnalyticsData, BackfillResult, BudgetMonth, MonoStatus, Category, CategoryGroup, Expense, ExpenseInput, User, Who } from "../shared/types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -49,6 +49,8 @@ export const api = {
   mono: () => call<MonoStatus>("/mono"),
   monoConnect: (token: string) => call<MonoStatus>("/mono/connect", { method: "POST", body: body({ token }) }),
   monoSelect: (selected: string[]) => call<MonoStatus>("/mono/accounts", { method: "PUT", body: body({ selected }) }),
+  monoBackfill: (account: string, from: string) =>
+    call<BackfillResult>("/mono/backfill", { method: "POST", body: body({ account, from }) }),
   monoWebhook: () => call<MonoStatus>("/mono/webhook", { method: "POST" }),
   monoDisconnect: () => call<MonoStatus>("/mono", { method: "DELETE" }),
   pushKey: () => call<{ key: string }>("/push/key"),

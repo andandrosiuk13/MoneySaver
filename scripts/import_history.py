@@ -5,6 +5,8 @@
     python scripts/import_history.py 2026-11         # лише один місяць
     python scripts/import_history.py --remote        # у продакшн-базу
     python scripts/import_history.py --dry-run       # тільки звіт, без запису
+    python scripts/import_history.py --file=шлях.xlsx --user=zhenia   # окремий файл одного користувача
+                                                     # (назва файлу = YYYY-MM, рахунок у файлі ігнорується)
 
 Правила (рішення Андрія 2026-12-16):
 - беремо ТІЛЬКИ папку «Витрати»: «Витрати сонечка» дублює рахунок «Дженя»;
@@ -35,6 +37,8 @@ OUT_DIR = ROOT / ".import"
 SEED = json.loads((ROOT / "data" / "categories.seed.json").read_text(encoding="utf-8"))
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
+opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+FILE, USER = opt.get("file"), opt.get("user")
 REMOTE = "--remote" in sys.argv
 DRY = "--dry-run" in sys.argv
 
@@ -88,7 +92,9 @@ def read_file(path):
 
 
 def main():
-    files = sorted(SOURCE_DIR.glob("*.xlsx"))
+    files = [Path(FILE)] if FILE else sorted(SOURCE_DIR.glob("*.xlsx"))
+    if FILE and not USER:
+        sys.exit("Для --file потрібен --user=<логін>")
     if args:
         files = [f for f in files if f.stem in args]
     if not files:
@@ -102,12 +108,13 @@ def main():
     for f in files:
         month = f.stem  # YYYY-MM
         # повторний імпорт: прибираємо нередаговані рядки цього місяця
+        only = f" AND user_id = (SELECT id FROM users WHERE login = {q(USER)})" if USER else ""
         stmts.append(
             "DELETE FROM expense_tags WHERE expense_id IN (SELECT id FROM expenses WHERE source = 'import' "
-            f"AND date LIKE {q(month + '%')} AND updated_at = created_at);"
+            f"AND date LIKE {q(month + '%')} AND updated_at = created_at{only});"
         )
         stmts.append(
-            f"DELETE FROM expenses WHERE source = 'import' AND date LIKE {q(month + '%')} AND updated_at = created_at;"
+            f"DELETE FROM expenses WHERE source = 'import' AND date LIKE {q(month + '%')} AND updated_at = created_at{only};"
         )
         seen = Counter()
         for row in read_file(f):
@@ -118,7 +125,7 @@ def main():
             total_raw += amount
             per_month[row["date"][:7]] += amount
 
-            login = ACCOUNTS.get(row["account"])
+            login = USER or ACCOUNTS.get(row["account"])
             if not login:
                 unknown_accounts[row["account"]] += 1
                 continue
@@ -134,7 +141,7 @@ def main():
                 tags.append(extra)
             tags = list(dict.fromkeys(tags))[:10]
 
-            key = "|".join([row["date"], row["category"], row["account"], str(amount), row["comment"], row["tags"]])
+            key = "|".join([row["date"], row["category"], f"@{USER}" if USER else row["account"], str(amount), row["comment"], row["tags"]])
             seen[key] += 1
             ext = "xlsx:" + hashlib.sha1(f"{key}#{seen[key]}".encode()).hexdigest()[:24]
             eid = hashlib.sha1(ext.encode()).hexdigest()

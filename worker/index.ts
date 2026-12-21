@@ -13,7 +13,7 @@ import {
 import { getAnalytics } from "./analytics";
 import { fillBudget, getBudget, setLimit } from "./budget";
 import { exportMonth } from "./export";
-import { learnRule, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
+import { learnRule, monoBackfill, monoConnect, monoDisconnect, monoHook, monoRegisterWebhook, monoSelect, monoStatus } from "./mono";
 import { notifyUser, pushKey, pushSubscribe, pushTest, pushUnsubscribe } from "./push";
 
 interface Env {
@@ -353,6 +353,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
   if (path === "/api/mono" && m === "DELETE") return monoDisconnect(env, me.id);
   if (path === "/api/mono/connect" && m === "POST") return monoConnect(req, env, me.id);
   if (path === "/api/mono/accounts" && m === "PUT") return monoSelect(req, env, me.id);
+  if (path === "/api/mono/backfill" && m === "POST") return monoBackfill(req, env, me.id);
   if (path === "/api/mono/webhook" && m === "POST") return monoRegisterWebhook(req, env, me.id);
 
   if (path === "/api/push/key" && m === "GET") return pushKey(env);

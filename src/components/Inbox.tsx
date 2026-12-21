@@ -56,6 +56,7 @@ export function Inbox({ items, catalog, onOpen, onClose, onChanged }: {
                     <span className="row-title">{e.merchant || "Операція"}</span>
                     <span className="row-sub">
                       {dayLabel(e.date)} · {cat ? cat.name : "без категорії"}
+                      {e.comment ? ` · ${e.comment}` : ""}
                     </span>
                   </span>
                   <span className="row-amount">−{formatUah(e.amount)}</span>

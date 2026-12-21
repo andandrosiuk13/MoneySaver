@@ -5,6 +5,7 @@ import { categoryByMcc, normalizeMerchant, TRANSFER_MCC } from "./mcc";
 export interface MonoEnv {
   DB: D1Database;
   TOKEN_KEY?: string; // base64, 32 байти
+  MONO_API?: string; // лише для локальних тестів
 }
 
 const API = "https://api.monobank.ua";
@@ -185,7 +186,12 @@ export async function monoHook(req: Request, env: MonoEnv, secret: string, onNew
 
   const selected: string[] = JSON.parse(conn.selected_json);
   if (!selected.includes(account) || it.amount >= 0) return new Response("ok"); // лише списання з обраних карток
+  if (await saveItem(env, conn.user_id, account, it)) onNew(conn.user_id);
+  return new Response("ok");
+}
 
+/** Записує списання у «Вхідні». Повертає true, якщо це нова операція. */
+async function saveItem(env: MonoEnv, userId: string, account: string, it: StatementItem, comment = "") {
   const amount = Math.max(1, Math.round(Math.abs(it.amount) / 100));
   const { categoryId, tag } = TRANSFER_MCC.has(it.mcc) ? { categoryId: null, tag: null } : await suggest(env.DB, it.description, it.mcc);
   const id = crypto.randomUUID();
@@ -193,10 +199,10 @@ export async function monoHook(req: Request, env: MonoEnv, secret: string, onNew
   const res = await env.DB.prepare(
     `INSERT OR IGNORE INTO expenses (id, user_id, date, amount, category_id, comment, source, status, external_id,
        merchant, mcc, mono_account, operation_amount, currency_code, cashback)
-     VALUES (?, ?, ?, ?, ?, '', 'mono', 'pending', ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, 'mono', 'pending', ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
-      id, conn.user_id, kyivDate(it.time), amount, categoryId, `mono:${it.id}`,
+      id, userId, kyivDate(it.time), amount, categoryId, comment, `mono:${it.id}`,
       it.description.slice(0, 120), it.mcc, account,
       Math.round(Math.abs(it.operationAmount) / 100), it.currencyCode,
       it.cashbackAmount ? Math.round(it.cashbackAmount / 100) : null,
@@ -205,8 +211,68 @@ export async function monoHook(req: Request, env: MonoEnv, secret: string, onNew
   if (res.meta.changes && tag) {
     await env.DB.prepare("INSERT OR IGNORE INTO expense_tags (expense_id, tag) VALUES (?, ?)").bind(id, tag).run();
   }
-  if (res.meta.changes) onNew(conn.user_id);
-  return new Response("ok");
+  return res.meta.changes > 0;
+}
+
+// ---------- підтягування виписки за минулі дні ----------
+
+const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+
+/**
+ * Виписка однієї картки з дати from. Monobank дає не більше 31 дня і одного запиту на хвилину.
+ * Операцію з такою самою сумою і датою, як уже записана витрата (будь-кого з вас), не додаємо;
+ * якщо дата відрізняється на день — додаємо з позначкою «можливо дубль».
+ */
+export async function monoBackfill(req: Request, env: MonoEnv, userId: string) {
+  const body = (await req.json().catch(() => null)) as { account?: string; from?: string } | null;
+  const conn = await env.DB.prepare("SELECT token_enc, selected_json FROM mono_connections WHERE user_id = ?")
+    .bind(userId)
+    .first<{ token_enc: string; selected_json: string }>();
+  if (!conn) return fail(404, "Спершу підключи Monobank");
+  const account = String(body?.account ?? "");
+  if (!(JSON.parse(conn.selected_json) as string[]).includes(account)) return fail(400, "Ця картка не обрана");
+  const from = Date.parse(`${body?.from}T00:00:00+02:00`) / 1000;
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(from) || from > now) return fail(400, "Некоректна дата");
+  if (now - from > 31 * 86400) return fail(400, "Monobank віддає не більше ніж 31 день");
+
+  const res = await fetch(`${env.MONO_API ?? API}/personal/statement/${account}/${from}/${now}`, {
+    headers: { "X-Token": await decrypt(env, conn.token_enc) },
+  });
+  if (res.status === 429) return json({ wait: 60 }, 429);
+  if (!res.ok) return fail(502, `Monobank не віддав виписку (${res.status})`);
+  const items = ((await res.json()) as StatementItem[]).filter((it) => it.amount < 0);
+
+  let added = 0, known = 0;
+  const skipped: string[] = [], doubtful: string[] = [];
+  for (const it of items) {
+    if (await env.DB.prepare("SELECT 1 FROM expenses WHERE external_id = ?").bind(`mono:${it.id}`).first()) {
+      known++;
+      continue;
+    }
+    const date = kyivDate(it.time);
+    const amount = Math.max(1, Math.round(Math.abs(it.amount) / 100));
+    const twin = await env.DB.prepare(
+      `SELECT e.date, u.name, COALESCE(c.name, e.merchant, '') AS what FROM expenses e
+       JOIN users u ON u.id = e.user_id LEFT JOIN categories c ON c.id = e.category_id
+       WHERE e.deleted_at IS NULL AND e.status <> 'rejected' AND e.amount = ?
+         AND e.date BETWEEN date(?, '-1 day') AND date(?, '+1 day')
+       ORDER BY e.date = ? DESC LIMIT 1`,
+    )
+      .bind(amount, date, date, date)
+      .first<{ date: string; name: string; what: string }>();
+    const label = `${shortDate(date)} ${it.description} ${amount} ₴`;
+    if (twin?.date === date) {
+      skipped.push(`${label} = ${twin.name}: ${twin.what}`);
+      continue;
+    }
+    const note = twin ? `Можливо дубль: ${twin.name}, ${shortDate(twin.date)}, ${twin.what}` : "";
+    if (await saveItem(env, userId, account, it, note)) {
+      added++;
+      if (twin) doubtful.push(`${label} ~ ${twin.name}: ${twin.what} ${shortDate(twin.date)}`);
+    }
+  }
+  return json({ added, known, skipped, doubtful });
 }
 
 /** Запамʼятати вибір користувача: «цей мерчант → ця категорія». */
