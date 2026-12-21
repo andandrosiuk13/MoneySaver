@@ -2,6 +2,7 @@
 
 Читає чат від імені Андрія через Telegram API (Telethon). Нічого не пише в Telegram.
 
+    pip install --target .telegram/lib telethon==1.46.0
     python scripts/telegram_sync.py --setup   # перший раз: api_id, api_hash, вхід кодом, токен застосунку
     python scripts/telegram_sync.py           # звичайний запуск (так його викликає Планувальник завдань)
 
@@ -23,6 +24,9 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Telethon лежить у .telegram/lib (pip install --target), щоб скрипт працював і з Планувальника
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / ".telegram" / "lib"))
+
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / ".telegram"
 CONFIG = DIR / "config.json"
@@ -35,7 +39,8 @@ APP = "https://moneysaver.letssavesomemoney.workers.dev"
 
 def log(msg):
     line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}"
-    print(line)
+    if sys.stdout:
+        print(line)
     DIR.mkdir(exist_ok=True)
     with LOG.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
@@ -110,7 +115,7 @@ async def run(setup):
         req = urllib.request.Request(
             f"{cfg['app']}/api/ingest/telegram",
             data=json.dumps({"messages": batch}).encode(),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {cfg['token']}"},
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {cfg['token']}", "User-Agent": "MoneySaver-telegram-sync/1.0"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=30) as res:
@@ -120,7 +125,8 @@ async def run(setup):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.stdout:  # під pythonw (Планувальник) консолі немає
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
         asyncio.run(run("--setup" in sys.argv))
     except SystemExit:
