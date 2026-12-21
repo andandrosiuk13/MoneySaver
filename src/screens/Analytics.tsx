@@ -1,10 +1,11 @@
 // «Аналітика»: одна вкладка з прокруткою — огляд, порівняння з середнім, накопичення, бюджет.
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import type { AnalyticsData, User, Who } from "../../shared/types";
 import { api } from "../api";
 import type { Catalog } from "../App";
 import { MonthChart } from "../components/MonthChart";
+import { WhoSwitch } from "./Overview";
 import { CategoryIcon } from "../icons";
 import { formatUah, monthLabel, shiftMonth, todayIso } from "../format";
 
@@ -27,17 +28,19 @@ interface Row {
   children?: Row[];
 }
 
-export function Analytics({ me, partner, catalog, version }: {
+export function Analytics({ me, partner, catalog, version, who, onWho }: {
   me: User;
   partner: User | null;
   catalog: Catalog;
   version: number;
+  who: Who;
+  onWho: (w: Who) => void;
 }) {
   const current = todayIso().slice(0, 7);
   const lastClosed = shiftMonth(current, -1);
   const [month, setMonth] = useState(lastClosed);
   const [end, setEnd] = useState(lastClosed); // останній місяць вікна графіків
-  const [who, setWho] = useState<Who>("all");
+  const [showWho, setShowWho] = useState(false);
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [error, setError] = useState("");
   const [by, setBy] = useState<"category" | "group">("category");
@@ -86,7 +89,7 @@ export function Analytics({ me, partner, catalog, version }: {
           cur: cell(month, c), avg: avgCell(month, c), groupId: cat?.groupId ?? NONE,
         };
       });
-    const order = (a: Row, b: Row) => Math.abs(b.cur - b.avg) - Math.abs(a.cur - a.avg);
+    const order = (a: Row, b: Row) => b.cur - a.cur || b.avg - a.avg;
     const groups: Row[] = [...new Set(cats.map((c) => c.groupId))].map((id) => {
       const g = catalog.groupById.get(id);
       const children = cats.filter((c) => c.groupId === id).sort(order);
@@ -139,13 +142,9 @@ export function Analytics({ me, partner, catalog, version }: {
           </button>
         </div>
         {partner && (
-          <div className="segmented">
-            {([["me", me.name], ["partner", partner.name], ["all", "Разом"]] as [Who, string][]).map(([k, l]) => (
-              <button key={k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>
-                {l}
-              </button>
-            ))}
-          </div>
+          <button className={`btn small filter-btn ${who !== "all" ? "accent" : ""}`} onClick={() => setShowWho(true)}>
+            <SlidersHorizontal size={16} /> {who === "all" ? "Разом" : who === "me" ? me.name : partner.name}
+          </button>
         )}
         {month === current && <p className="muted small note">Місяць ще триває, тому порівняння попереднє.</p>}
       </header>
@@ -215,7 +214,7 @@ export function Analytics({ me, partner, catalog, version }: {
                 {allRows ? "Згорнути" : `Показати всі (${rows.length})`}
               </button>
             )}
-            <p className="muted small">Смужка — обраний місяць, риска — середнє. Зверху те, що змінилося найбільше.</p>
+            <p className="muted small">Смужка — обраний місяць, риска — середнє. Відсортовано за сумою витрат.</p>
           </section>
 
           <section className="card chart-card">
@@ -241,7 +240,7 @@ export function Analytics({ me, partner, catalog, version }: {
             {who !== "all" ? (
               <div className="card chart-card">
                 <p className="muted small">Бюджет у вас спільний, тому тут потрібні витрати обох.</p>
-                <button className="btn" onClick={() => setWho("all")}>Показати разом</button>
+                <button className="btn" onClick={() => onWho("all")}>Показати разом</button>
               </div>
             ) : calc.planned.length === 0 ? (
               <div className="card chart-card">
@@ -285,6 +284,21 @@ export function Analytics({ me, partner, catalog, version }: {
             )}
           </section>
         </>
+      )}
+
+      {showWho && partner && (
+        <div className="sheet-backdrop" onClick={() => setShowWho(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h2>Фільтри</h2>
+              <button className="icon-btn" aria-label="Закрити" onClick={() => setShowWho(false)}>
+                <X size={20} />
+              </button>
+            </div>
+            <p className="section-label">Чиї витрати</p>
+            <WhoSwitch who={who} onWho={(w) => (onWho(w), setShowWho(false))} me={me} partner={partner} />
+          </div>
+        </div>
       )}
     </>
   );

@@ -1,6 +1,6 @@
 // Мінімальний service worker: дає змогу встановити застосунок і відкрити оболонку без мережі.
 // Дані (/api) ніколи не кешуються — джерело правди сервер.
-const CACHE = "ms-shell-v1";
+const CACHE = "ms-shell-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg"])));

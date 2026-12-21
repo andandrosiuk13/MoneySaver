@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Ban, Trash2, X } from "lucide-react";
+import { Ban, Delete, Trash2, X } from "lucide-react";
 import type { Expense, ExpenseInput, User } from "../../shared/types";
 import { api } from "../api";
 import type { Catalog } from "../App";
 import { CategoryIcon } from "../icons";
-import { shiftIso, todayIso } from "../format";
+import { formatUah, shiftIso, todayIso } from "../format";
+import { evaluate, OPS, press } from "../calc";
 
 interface Props {
   expense?: Expense;
@@ -17,7 +18,10 @@ interface Props {
 }
 
 export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, onSaved }: Props) {
-  const [amount, setAmount] = useState(expense ? String(expense.amount) : "");
+  const [amount, setAmount] = useState(expense ? String(expense.amount) : ""); // вираз калькулятора
+  const [pad, setPad] = useState(!expense);
+  const value = evaluate(amount);
+  const isExpr = /[+−×÷]/.test(amount);
   const [categoryId, setCategoryId] = useState<number | null>(expense?.categoryId ?? null);
   const [date, setDate] = useState(expense?.date ?? todayIso());
   const [comment, setComment] = useState(expense?.comment ?? "");
@@ -51,7 +55,7 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
     e.preventDefault();
     const allTags = tagDraft.trim() ? [...tags, tagDraft.replace(/^#+/, "").trim()] : tags;
     const input: ExpenseInput = {
-      amount: Math.round(Number(amount.replace(",", ".").replace(/\s/g, ""))),
+      amount: Math.round(value ?? 0),
       categoryId,
       date,
       comment,
@@ -108,7 +112,13 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
           type="button"
           key={c.id}
           className={`cat-chip ${categoryId === c.id ? "on" : ""}`}
-          onClick={() => setCategoryId(c.id)}
+          onClick={() => {
+            setCategoryId(c.id);
+            if (value !== null) {
+              setAmount(String(Math.round(value)));
+              setPad(false);
+            }
+          }}
           style={categoryId === c.id ? { borderColor: g?.color } : undefined}
         >
           <CategoryIcon name={c.icon} color={g?.color ?? "#8E959E"} size={16} />
@@ -137,17 +147,40 @@ export function ExpenseSheet({ expense, me, users, catalog, knownTags, onClose, 
           </p>
         )}
 
-        <label className="amount">
-          <input
-            inputMode="decimal"
-            placeholder="0"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(/[^\d.,\s]/g, ""))}
-            autoFocus={!expense}
-            aria-label="Сума"
-          />
-          <span>₴</span>
-        </label>
+        <div
+          className={`amount calc-display ${pad ? "active" : ""}`}
+          role="textbox"
+          aria-label="Сума"
+          tabIndex={0}
+          onClick={() => setPad(true)}
+          onKeyDown={(e) => {
+            const map: Record<string, string> = { "*": "×", "/": "÷", "-": "−", ".": ",", Backspace: "⌫", Delete: "C" };
+            const k = map[e.key] ?? e.key;
+            if (/^[\d+−×÷,⌫C]$/.test(k)) {
+              e.preventDefault();
+              setAmount(press(amount, k));
+            }
+          }}
+        >
+          <span className={`calc-expr ${amount ? "" : "placeholder"}`}>{amount || "0"}</span>
+          <span className="calc-cur">₴</span>
+        </div>
+        {isExpr && <p className="calc-result">{value === null ? "…" : `= ${formatUah(Math.round(value))}`}</p>}
+        {pad && (
+          <div className="keypad">
+            {["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", ",", "0", "⌫", "+"].map((k) => (
+              <button
+                type="button"
+                key={k}
+                className={OPS.includes(k) ? "op" : k === "⌫" ? "fn" : ""}
+                aria-label={k === "⌫" ? "Стерти" : k}
+                onClick={() => setAmount((a) => press(a, k))}
+              >
+                {k === "⌫" ? <Delete size={20} /> : k}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="cat-grid">{renderCats(expenseCats)}</div>
         {savingCats.length > 0 && (

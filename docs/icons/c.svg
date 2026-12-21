@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2027"/><stop offset=".55" stop-color="#203A43"/><stop offset="1" stop-color="#2C5364"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EF2B5"/><stop offset="1" stop-color="#1BAF7A"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="url(#bar)">
+    <rect x="212" y="600" width="140" height="220" rx="36"/>
+    <rect x="442" y="470" width="140" height="350" rx="36"/>
+    <rect x="672" y="300" width="140" height="520" rx="36"/>
+  </g>
+  <g transform="translate(330 330)">
+    <circle r="135" fill="#FFD25E"/>
+    <circle r="105" fill="none" stroke="#F0A92B" stroke-width="14"/>
+    <text y="58" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Arial, sans-serif" font-size="165" font-weight="800" fill="#9A5B00">₴</text>
+  </g>
+</svg>

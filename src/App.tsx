@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChartColumn, ChartPie, ChevronRight, Ellipsis, Inbox as InboxIcon, ListOrdered, Plus, Target } from "lucide-react";
-import type { Category, CategoryGroup, Expense, User } from "../shared/types";
+import { ChartColumn, ChartPie, ChevronRight, Ellipsis, Inbox as InboxIcon, Plus, Target } from "lucide-react";
+import type { Category, CategoryGroup, Expense, User, Who } from "../shared/types";
 import { api, ApiError } from "./api";
 import { Login } from "./screens/Login";
-import { Register } from "./screens/Register";
 import { More } from "./screens/More";
 import { Overview } from "./screens/Overview";
 import { Budget } from "./screens/Budget";
@@ -19,14 +18,16 @@ export interface Catalog {
   groupById: Map<number, CategoryGroup>;
 }
 
-type Tab = "overview" | "analytics" | "budget" | "register" | "more";
+type Tab = "overview" | "analytics" | "budget" | "more";
 
 export default function App() {
   const [me, setMe] = useState<User | null | undefined>(undefined);
   const [users, setUsers] = useState<User[]>([]);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [tags, setTags] = useState<string[]>([]);
-  const [tab, setTab] = useState<Tab>("register");
+  const [tab, setTab] = useState<Tab>("overview");
+  const [who, setWhoState] = useState<Who>(() => (localStorage.getItem("ms.who") as Who) || "all");
+  const setWho = (w: Who) => (setWhoState(w), localStorage.setItem("ms.who", w));
   const [sheet, setSheet] = useState<{ expense?: Expense } | null>(null);
   const [version, setVersion] = useState(0); // збільшується після кожної зміни — екрани перечитують дані
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -108,18 +109,21 @@ export default function App() {
             <ChevronRight size={18} />
           </button>
         )}
-        {tab === "register" && (
-          <Register
+        {tab === "overview" && (
+          <Overview
             me={me}
             partner={partner}
             users={users}
             catalog={catalog}
             version={version}
+            who={who}
+            onWho={setWho}
             onOpen={(expense) => setSheet({ expense })}
           />
         )}
-        {tab === "overview" && <Overview me={me} partner={partner} catalog={catalog} version={version} />}
-        {tab === "analytics" && <Analytics me={me} partner={partner} catalog={catalog} version={version} />}
+        {tab === "analytics" && (
+          <Analytics me={me} partner={partner} catalog={catalog} version={version} who={who} onWho={setWho} />
+        )}
         {tab === "budget" && <Budget catalog={catalog} version={version} />}
         {tab === "more" && (
           <More me={me} catalog={catalog} onCatalogChange={loadCatalog} onLogout={() => setMe(null)} />
@@ -130,7 +134,6 @@ export default function App() {
         <TabButton icon={ChartPie} label="Огляд" active={tab === "overview"} onClick={() => setTab("overview")} />
         <TabButton icon={ChartColumn} label="Аналітика" active={tab === "analytics"} onClick={() => setTab("analytics")} />
         <TabButton icon={Target} label="Бюджет" active={tab === "budget"} onClick={() => setTab("budget")} />
-        <TabButton icon={ListOrdered} label="Реєстр" active={tab === "register"} onClick={() => setTab("register")} />
         <TabButton icon={Ellipsis} label="Ще" active={tab === "more"} onClick={() => setTab("more")} />
         <button className="tab-add" aria-label="Додати витрату" onClick={() => setSheet({})}>
           <Plus size={28} strokeWidth={2.25} />

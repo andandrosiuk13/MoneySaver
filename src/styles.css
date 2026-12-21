@@ -63,7 +63,7 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   height: calc(var(--tabbar-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  display: grid; grid-template-columns: repeat(6, 1fr); align-items: center;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
   background: color-mix(in srgb, var(--card) 86%, transparent);
   backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-top: 0.5px solid var(--line);
@@ -245,11 +245,15 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
 .chips.scroll button { flex: none; }
 .chips button.on { background: var(--accent); color: var(--accent-ink); }
 .donut-wrap { display: grid; place-items: center; padding: 12px 0 20px; }
-.donut { width: min(300px, 82vw); height: auto; overflow: visible; }
-.donut-skeleton { width: min(300px, 82vw); aspect-ratio: 1; border-radius: 50%; border: 34px solid var(--fill); animation: pulse 1.2s ease-in-out infinite; }
+.donut { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.donut-callout { cursor: pointer; transition: opacity .2s; }
+.donut-callout polyline { fill: none; stroke: var(--muted); stroke-width: 0.8; opacity: 0.6; }
+.donut-name { font-size: 13px; font-weight: 600; fill: var(--text); }
+.donut-share { font-size: 11.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.donut-skeleton { width: min(220px, 60vw); aspect-ratio: 1; border-radius: 50%; border: 34px solid var(--fill); animation: pulse 1.2s ease-in-out infinite; }
 .donut-pct { font-size: 11px; font-weight: 700; fill: #fff; pointer-events: none; }
-.donut-label { font-size: 12px; fill: var(--muted); }
-.donut-total { font-size: 26px; font-weight: 700; fill: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.donut-label { font-size: 10.5px; fill: var(--muted); }
+.donut-total { font-size: 19px; font-weight: 700; fill: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .bar { display: block; height: 4px; border-radius: 2px; background: var(--fill); margin-top: 6px; overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 2px; }
 .row-right { display: grid; justify-items: end; }
@@ -346,3 +350,20 @@ a.btn { text-decoration: none; white-space: nowrap; }
 .backfill input[type="date"] { flex: 1; min-width: 0; height: 48px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 .backfill details { margin-top: 6px; display: grid; gap: 4px; }
 .backfill summary { cursor: pointer; font-weight: 600; }
+.pad-top-s { margin-top: 12px; }
+.search button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); }
+.focus-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 14px; font-weight: 600; }
+.link-inline { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--accent); font-size: 14px; min-height: 32px; }
+.filter-btn { justify-self: center; }
+.calc-display { cursor: text; border-radius: 14px; outline: none; min-height: 64px; align-items: center; }
+.calc-display.active .calc-expr::after { content: ""; display: inline-block; width: 2px; height: 0.9em; margin-left: 2px; background: var(--accent); vertical-align: -0.08em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.calc-expr { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; max-width: 280px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; direction: rtl; text-align: right; unicode-bidi: plaintext; }
+.calc-expr.placeholder { color: var(--muted); opacity: 0.6; }
+.calc-cur { font-size: 32px; font-weight: 600; color: var(--muted); }
+.calc-result { margin: -12px 0 0; text-align: center; color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.keypad button { height: 48px; border-radius: 12px; background: var(--fill); font-size: 22px; font-weight: 500; display: grid; place-items: center; }
+.keypad button:active { filter: brightness(0.92); }
+.keypad .op { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, var(--fill)); }
+.keypad .fn { color: var(--muted); }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A5B"/><stop offset="1" stop-color="#E8466C"/></linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#F7B731"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 560)">
+    <ellipse cx="0" cy="40" rx="300" ry="250" fill="#fff"/>
+    <circle cx="-215" cy="-130" r="80" fill="#fff"/>
+    <path d="M 260 -10 q 70 0 80 -60" stroke="#fff" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <rect x="-210" y="220" width="80" height="110" rx="30" fill="#fff"/>
+    <rect x="130" y="220" width="80" height="110" rx="30" fill="#fff"/>
+    <ellipse cx="-300" cy="40" rx="55" ry="48" fill="#FFD3DC"/>
+    <circle cx="-312" cy="34" r="10" fill="#E8466C"/><circle cx="-284" cy="34" r="10" fill="#E8466C"/>
+    <circle cx="-150" cy="-30" r="22" fill="#2A1730"/>
+    <rect x="-80" y="-205" width="170" height="26" rx="13" fill="#E8466C" opacity=".85"/>
+  </g>
+  <g transform="translate(518 250)">
+    <circle r="120" fill="url(#coin)" stroke="#E39A12" stroke-width="16"/>
+    <text y="52" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Arial, sans-serif" font-size="150" font-weight="800" fill="#B86E00">₴</text>
+  </g>
+</svg>
